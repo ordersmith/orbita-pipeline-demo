@@ -13,6 +13,7 @@
 
 import argparse
 import glob
+import json
 import os
 import sys
 
@@ -20,7 +21,7 @@ import make_demo_data
 import demo_assembly
 
 
-def самопроверка(out_dir):
+def самопроверка(out_dir, дата):
     """Проверяет, что демо собралось так, как задумано."""
     import pandas as pd
 
@@ -29,7 +30,8 @@ def самопроверка(out_dir):
     def expect(условие, описание):
         проверка.append((bool(условие), описание))
 
-    найти = lambda шаблон: sorted(glob.glob(os.path.join(out_dir, шаблон)))
+    def найти(шаблон):
+        return glob.glob(os.path.join(glob.escape(out_dir), шаблон.replace("*", дата)))
 
     # --- выходы существуют
     для_клубов = найти("Тренеры_для_клубов_*.xlsx")
@@ -41,7 +43,8 @@ def самопроверка(out_dir):
 
     # --- нарезка: ровно 10 файлов по клубам
     папка = os.path.join(out_dir, "Рассылка по клубам")
-    нарезка = sorted(glob.glob(os.path.join(папка, "*.xlsx")))
+    with open(os.path.join(папка, ".рассылка.json"), encoding="utf-8") as файл:
+        нарезка = [имя for имя in json.load(файл) if os.path.isfile(os.path.join(папка, имя))]
     expect(len(нарезка) == 10, f"в нарезке ровно 10 файлов (найдено {len(нарезка)})")
 
     итог = pd.read_excel(итоговый_файл[0])
@@ -59,13 +62,13 @@ def самопроверка(out_dir):
 
     # --- итоговый список: только те, кто в опросе «В СОСТАВЕ»
     полный, в_составе = demo_assembly.подготовить_ответ_клубов()
-    ожидание = set(zip(в_составе["Клуб_норм"].dropna(),
-                       в_составе["ФИО_норм"].dropna()))
-    фактически = set(zip(итог["club_report"].dropna(),
-                        итог["ФИО"].map(demo_assembly.норм_фио).dropna()))
-    expect(фактически <= ожидание,
-           f"в итоговом нет ни одного вне «В СОСТАВЕ» "
-           f"(лишних: {len(фактически - ожидание)})")
+    фактически = demo_assembly.колонки_нормализации(итог, "club_report", "ФИО", "LOGIN")
+    ответы = в_составе.drop_duplicates(["Клуб_норм", "ФИО_норм", "Логин_норм"])
+    связи = demo_assembly.сопоставить(фактически, ответы, [])
+    лишние = int((~связи["_найдено"]).sum())
+    expect(лишние == 0, f"в итоговом нет ни одного вне «В СОСТАВЕ» (лишних: {лишние})")
+    expect(not итог.duplicated(["club_report", "EMP_ID"]).any(),
+           "каждый тренер включён в клуб один раз")
 
     # --- сводка заполнена, сравнение с прошлым месяцем содержательное
     сводка = диаг["Сводка"]
@@ -114,7 +117,7 @@ def main():
     demo_assembly.применить_пути(пути)
 
     print("\nПрогон конвейера (режим «всё»)…")
-    demo_assembly.main("всё")
+    дата = demo_assembly.main("всё")
 
     print("\nРазмеры выходов:")
     для_отчёта = [
@@ -123,12 +126,12 @@ def main():
         ("Диагностика", "Диагностика_*.xlsx"),
     ]
     for название, шаблон in для_отчёта:
-        for путь in glob.glob(os.path.join(аргументы.out, шаблон)):
+        for путь in glob.glob(os.path.join(glob.escape(аргументы.out), шаблон.replace("*", дата))):
             print(f"  {название}: {путь} ({os.path.getsize(путь) / 1024:.0f} КБ)")
     нарезка = glob.glob(os.path.join(аргументы.out, "Рассылка по клубам", "*.xlsx"))
     print(f"  Нарезка по клубам: {len(нарезка)} файлов")
 
-    самопроверка(аргументы.out)
+    самопроверка(аргументы.out, дата)
     print("\nДемо собрано успешно.")
 
 
