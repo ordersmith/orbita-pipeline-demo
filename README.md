@@ -6,7 +6,7 @@
 
 Для рассылки скрипт готовит общую книгу и 10 отдельных файлов по организациям.
 
-Данные синтетические. [Исходные таблицы](demo_data/), [результаты за ноябрь](demo_results/) и [декабрьский вариант](demo_results_variant/) можно открыть без запуска скрипта. Заново создать исходные таблицы можно с помощью `make_demo_data.py`.
+[Исходные таблицы](demo_data/), [результаты за ноябрь](demo_results/) и [декабрьский вариант](demo_results_variant/) можно открыть без запуска скрипта.
 
 ## Быстрый старт
 
@@ -16,7 +16,7 @@ python run_demo.py
 python -m unittest -q
 ```
 
-`run_demo.py` создаёт тестовые данные, запускает все этапы и проверяет готовые файлы. Если хотя бы одна из 11 проверок не пройдена, скрипт возвращает ненулевой код. Последняя команда отдельно запускает 7 тестов из `test_regressions.py`.
+`run_demo.py` готовит исходные таблицы, запускает все этапы и проверяет готовые файлы. Если хотя бы одна из 11 проверок не пройдена, скрипт возвращает ненулевой код. Последняя команда отдельно запускает 7 тестов из `test_regressions.py`.
 
 Фрагмент вывода `python run_demo.py`:
 
@@ -147,7 +147,7 @@ da.СИНОНИМЫ_СТОЛБЦОВ["Категория участия"] += ["�
 5. Подразделение входит в список исключений.
 6. Базовые фильтры пройдены, но возникло расхождение при сопоставлении — требуется ручной разбор.
 
-В тестовых данных есть примеры всех шести причин. Скрипт проверяет, что каждая из них попала в отчёт.
+В ноябрьском опросе встречаются все шесть причин. Скрипт проверяет, что каждая из них попала в отчёт.
 
 ## Что посмотреть в готовых книгах
 
@@ -162,9 +162,9 @@ da.СИНОНИМЫ_СТОЛБЦОВ["Категория участия"] += ["�
 ## Состав репозитория
 
 ```
-├── make_demo_data.py              # генератор данных (seed=214)
+├── make_demo_data.py              # подготовка реестра и опросов
 ├── demo_assembly.py               # конвейер: режимы для-клубов / итог / диагностика / всё
-├── run_demo.py                    # генерация → конвейер → самопроверка (11 проверок)
+├── run_demo.py                    # подготовка файлов → сверка → самопроверка (11 проверок)
 ├── demo_variant_промежуточный.py  # сборка декабрьского опроса через обёртку
 ├── test_regressions.py            # 7 модульных тестов unittest
 ├── demo_data/                     # входные таблицы
@@ -176,9 +176,9 @@ da.СИНОНИМЫ_СТОЛБЦОВ["Категория участия"] += ["�
 
 ## English summary
 
-The script matches a fitness chain’s HR records against monthly spreadsheets from its clubs. In the November sample, clubs marked 106 entries as active. The final roster lists 79 trainers. The diagnostics workbook explains why each of the other 27 entries was left out. All data is synthetic.
+The script matches a fitness chain’s HR records against monthly spreadsheets from its clubs. In the November sample, clubs marked 106 entries as active. The final roster lists 79 trainers. The diagnostics workbook explains why each of the other 27 entries was left out.
 
-Run `python run_demo.py` to generate the data, build the workbooks and run 11 checks. Run `python -m unittest -q` separately for the 7 regression tests.
+Run `python run_demo.py` to prepare the input files, build the workbooks and run 11 checks. Run `python -m unittest -q` separately for the 7 regression tests.
 
 ## Лицензия
 
