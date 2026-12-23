@@ -174,12 +174,6 @@ da.СИНОНИМЫ_СТОЛБЦОВ["Категория участия"] += ["�
 └── .github/workflows/ci.yml       # проверка тестов, основного демо и декабрьского варианта
 ```
 
-## English summary
-
-The script matches a fitness chain’s HR records against monthly spreadsheets from its clubs. In the November sample, clubs marked 106 entries as active. The final roster lists 79 trainers. The diagnostics workbook explains why each of the other 27 entries was left out.
-
-Run `python run_demo.py` to prepare the input files, build the workbooks and run 11 checks. Run `python -m unittest -q` separately for the 7 regression tests.
-
 ## Лицензия
 
 MIT — см. [LICENSE](LICENSE).
